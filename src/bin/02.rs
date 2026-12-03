@@ -7,9 +7,9 @@ fn get_pos(c: char) -> usize {
 }
 
 fn get_dist(arr: &[char]) -> usize {
-  if arr[0] == arr[1] { 
-    ORDER.len() 
-  } else { 
+  if arr[0] == arr[1] {
+    ORDER.len()
+  } else {
     (get_pos(arr[1]) - get_pos(arr[0]) + ORDER.len()) % ORDER.len()
   }
 }
@@ -18,6 +18,13 @@ fn get_dist(arr: &[char]) -> usize {
 #[aoc::asserts("3582", "5695")]
 fn main(input: String, _line_ending: &str) -> (usize, usize) {
   let parsed_data = "r".chars().chain(input.chars()).collect_vec();
-  let sorted_data = parsed_data.clone().into_iter().sorted_by(|a, b| get_pos(*b).cmp(&get_pos(*a))).collect_vec();
-  (parsed_data.windows(2).map(get_dist).sum(), sorted_data.windows(2).map(get_dist).sum())
+  let sorted_data = parsed_data
+    .clone()
+    .into_iter()
+    .sorted_by(|a, b| get_pos(*b).cmp(&get_pos(*a)))
+    .collect_vec();
+  (
+    parsed_data.windows(2).map(get_dist).sum(),
+    sorted_data.windows(2).map(get_dist).sum(),
+  )
 }
