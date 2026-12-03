@@ -15,7 +15,7 @@ fn get_dist(arr: &[char]) -> usize {
 }
 
 #[aoc::day(02, "Fulminating Farmland")]
-#[aoc::asserts("0", "0")]
+#[aoc::asserts("3582", "5695")]
 fn main(input: String, _line_ending: &str) -> (usize, usize) {
   let parsed_data = "r".chars().chain(input.chars()).collect_vec();
   let sorted_data = parsed_data.clone().into_iter().sorted_by(|a, b| get_pos(*b).cmp(&get_pos(*a))).collect_vec();
