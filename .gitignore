@@ -2,3 +2,4 @@ target/
 fetch
 fetch.exe
 Fetch.toml
+.session
