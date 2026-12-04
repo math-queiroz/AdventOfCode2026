@@ -3,20 +3,20 @@ use std::{error::Error, fs, process::Command};
 
 // From https://github.com/AxlLind/AdventOfCode2022/blob/main/src/main.rs
 fn main() -> Result<(), Box<dyn Error>> {
-    println!("🎄 Running AdventOfCode2026 for each day 🎄\n");
+  println!("🎄 Running AdventOfCode2026 for each day 🎄\n");
 
-    let days = fs::read_dir("./src/bin")?
-        .filter_map(|e| e.ok()?.path().file_stem()?.to_str().map(str::to_string))
-        .filter(|bin| bin.parse::<usize>().is_ok())
-        .sorted()
-        .collect::<Vec<_>>();
+  let days = fs::read_dir("./src/bin")?
+    .filter_map(|e| e.ok()?.path().file_stem()?.to_str().map(str::to_string))
+    .filter(|bin| bin.parse::<usize>().is_ok())
+    .sorted()
+    .collect::<Vec<_>>();
 
-    for day in &days {
-        let cmd = Command::new("cargo")
-            .args(["run", "--release", "--bin", day])
-            .output()?;
-        println!("{}\n", String::from_utf8(cmd.stdout)?);
-    }
+  for day in &days {
+    let cmd = Command::new("cargo")
+      .args(["run", "--release", "--bin", day])
+      .output()?;
+    println!("{}\n", String::from_utf8(cmd.stdout)?);
+  }
 
-    Ok(())
+  Ok(())
 }
