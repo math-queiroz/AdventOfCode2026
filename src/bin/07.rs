@@ -1,3 +1,5 @@
+use std::collections::VecDeque;
+
 fn hash(id: &str) -> usize {
   id.bytes().rev().enumerate().fold(0, |a, (i,c)| (c + 1 - b'A') as usize * 26usize.pow(i as u32) + a)
 }
@@ -22,26 +24,53 @@ fn get_coords(id: usize, nodes: &Vec<(usize, isize, isize, usize)>) -> (isize, i
 #[aoc::day(00, "Lava Flows")]
 #[aoc::asserts("0", "0")]
 fn main(input: String, le: &str) -> (String, String) {
-  let mut node: Vec<(usize, isize, isize, usize)> = vec![(0,0,0,0); hash("ZZZZZZ")];
-  for line in input.split(le) {
-    if let Some((id, s)) = line.split_once(' ') {
+  let mut instruct_q = input.split(le).map(|l| {
+    l.split_once(' ').map(|(id,s)| {
       let mut splits = s.split(|c| c==',' || c==' ').collect::<Vec<_>>();
       splits.resize(5,"");
-      let values = match (splits[1], splits[2], splits[3], splits[4]) {
-        ("at",x,y,_) => (1, x.parse::<isize>().expect("bad input"), y.parse::<isize>().expect("bad input"), 0),
-        (dx,dy,"from",rid) => (2, dx.parse::<isize>().expect("bad input"), dy.parse::<isize>().expect("bad input"), hash(rid)),
-        ("between",a,_,b) => (3, hash(a) as isize, hash(b) as isize, 0),
-        _ => unreachable!("bad input"),
-      };
-      node[hash(id)] = values;
-      if values.0 == 2 && node[values.3].0 == 0 {
-        node[values.3] = (2, -values.1, -values.2, hash(id));
+      (hash(id), splits)
+    }).expect("bad input")
+  }).collect::<VecDeque<(usize,Vec<&str>)>>();
+
+  let mut positions: Vec<Option<(usize, usize)>> = vec![None; hash("ZZZZZZ") + 1];
+  let (mut count, mut i, mut changes) = (positions.len(), 0, 0);
+  while let Some((id, splits)) = instruct_q.pop_front() {
+    i += 1;
+    if i >= count {
+      if changes == 0 { instruct_q.clear(); break; }
+      changes = 0;
+      i = 0;
+    }
+    if splits[1] == "at" {
+      positions[id] = Some((
+        splits[2].parse().expect("bad input"), 
+        splits[3].parse().expect("bad input")
+      ));
+      count -= 1;
+      changes += 1;
+    } else if splits[3] == "from" {
+      if let Some(p) = positions[hash(splits[4])] {
+        positions[id] = Some((
+          (p.0 as isize + splits[1].parse::<isize>().expect("bad input")) as usize,
+          (p.1 as isize + splits[2].parse::<isize>().expect("bad input")) as usize
+        ));
+      } else if let Some(p) = positions[id] {
+        positions[hash(splits[4])] = Some((
+          (p.0 as isize - splits[1].parse::<isize>().expect("bad input")) as usize,
+          (p.1 as isize - splits[2].parse::<isize>().expect("bad input")) as usize
+        ));
+      } else {
+        instruct_q.push_back((id, splits));
+      }
+    } else if splits[1] == "between" {
+      if let (Some(a),Some(b)) = (positions[hash(splits[2])], positions[hash(splits[4])]) {
+        positions[id] = Some(((a.0 + b.0) / 2, (a.1 + b.1) / 2));
+      }
+      else {
+        instruct_q.push_back((id, splits));
       }
     }
   }
 
-  let shovel_coords = get_coords(hash("SHOVEL"), &node);
-  let x_coords = get_coords(hash("X"), &node);
-
-  (format!("{:?}",shovel_coords),format!("{:?}",x_coords))
+  (format!("{:?}", positions[hash("SHOVEL")]),format!("{:?}",positions[hash("X")]))
 }
